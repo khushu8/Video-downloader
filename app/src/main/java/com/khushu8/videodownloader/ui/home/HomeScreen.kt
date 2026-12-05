@@ -148,7 +148,7 @@ fun HomeScreen(
             style = MaterialTheme.typography.headlineLarge.copy(brush = BrandGradient),
         )
         Text(
-            "YouTube · Instagram · Facebook · TikTok · X · 1000+ sites",
+            "YouTube · Instagram · Facebook · 1000+ more",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

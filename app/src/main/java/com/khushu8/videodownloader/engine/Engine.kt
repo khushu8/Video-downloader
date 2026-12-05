@@ -47,7 +47,7 @@ object Engine {
                 _state.value = State.Ready
                 ready.complete(Unit)
             } catch (t: Throwable) {
-                _state.value = State.Failed(t.message ?: t.toString())
+                _state.value = State.Failed(describe(t))
                 ready.completeExceptionally(t)
                 return@launch
             }
@@ -56,6 +56,13 @@ object Engine {
     }
 
     suspend fun awaitReady() = ready.await()
+
+    /** Root cause in one line, e.g. "NoSuchMethodException: …" instead of a bare wrapper error. */
+    private fun describe(t: Throwable): String {
+        var root = t
+        while (root.cause != null && root.cause !== root) root = root.cause!!
+        return "${root.javaClass.simpleName}: ${root.message ?: ""}".trim().trimEnd(':')
+    }
 
     /** Keeps yt-dlp fresh: sites like YouTube change often and old versions break. */
     private suspend fun autoUpdateIfDue() {
