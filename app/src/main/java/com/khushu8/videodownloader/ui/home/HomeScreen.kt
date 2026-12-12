@@ -426,7 +426,7 @@ private fun OptionsCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp)) {
-            val mode = if (HomeViewModel.modeEnabled(info, settings.mode)) settings.mode else Mode.VIDEO
+            val mode = HomeViewModel.effectiveMode(info, settings)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 MODES.forEachIndexed { i, tab ->
                     SegmentedButton(

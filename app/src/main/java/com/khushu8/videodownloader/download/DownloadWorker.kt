@@ -58,7 +58,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             var lastNotify = 0L
             var stage = "Starting…"
             var item: String? = null
-            runInterruptible(Dispatchers.IO) {
+            val response = runInterruptible(Dispatchers.IO) {
                 YoutubeDL.getInstance().execute(ytRequest, taskId) { libProgress, eta, line ->
                     val p = OutputText.parse(line)
                     p.stage?.let { stage = it }
@@ -89,7 +89,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
 
             Downloads.onProgress(taskId) { it.copy(progress = -1f, stage = "Saving to Downloads…", speed = null, etaSec = null) }
             val saved = withContext(Dispatchers.IO) { MediaStoreSaver.saveAll(ctx, workDir, request) }
-            if (saved.isEmpty()) throw IllegalStateException("yt-dlp finished but produced no file.")
+            if (saved.isEmpty()) throw IllegalStateException("yt-dlp finished but produced no file.\n" + (response.err + response.out).trim().lines().takeLast(3).joinToString("\n"))
 
             Downloads.onSucceeded(taskId, request, saved)
             Notifications.done(ctx, taskId, request.title.ifBlank { saved.first().name }, saved.first().uri, saved.first().mime, saved.size)

@@ -118,7 +118,7 @@ class HomeViewModel : ViewModel() {
             url = info.url,
             title = info.title,
             thumbnail = info.thumbnail,
-            mode = s.mode,
+            mode = effectiveMode(info, s),
             container = s.container,
             maxRes = quality?.maxRes ?: 0,
             resLabel = quality?.label.orEmpty(),
@@ -171,6 +171,10 @@ class HomeViewModel : ViewModel() {
                 ?: subs.firstOrNull { !it.auto }
                 ?: subs.firstOrNull()
         }
+
+        /** The tab the screen shows and the download uses: the saved mode, unless this link can't do it. */
+        fun effectiveMode(info: MediaInfo, s: AppSettings): Mode =
+            if (modeEnabled(info, s.mode)) s.mode else Mode.VIDEO
 
         fun modeEnabled(info: MediaInfo, mode: Mode): Boolean =
             mode != Mode.SUBTITLES || info.subtitles.isNotEmpty() || info.isPlaylist

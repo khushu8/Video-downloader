@@ -104,6 +104,13 @@ class EngineLogicTest {
     }
 
     @Test
+    fun savedSubsModeFallsBackToVideoWhenLinkHasNoSubtitles() {
+        val info = MediaInfoParser.parse(url, """{"title":"Reel","formats":[{"vcodec":"avc1","acodec":"aac","width":720,"height":1280}]}""")
+        val saved = com.khushu8.videodownloader.data.AppSettings(mode = Mode.SUBTITLES)
+        assertEquals(Mode.VIDEO, com.khushu8.videodownloader.ui.home.HomeViewModel.effectiveMode(info, saved))
+    }
+
+    @Test
     fun labels() {
         assertEquals("MP4 · 1080p", DownloadRequest(url, maxRes = 1080, resLabel = "1080p").label)
         assertEquals("MKV · Best", DownloadRequest(url, container = "mkv").label)
